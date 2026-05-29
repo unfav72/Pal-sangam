@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>வருகை பதிவேடு</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans Tamil','Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh;color:#1a1a2e}
+.header{background:#0f3460;color:white;padding:20px 16px 24px;text-align:center}
+.header h1{font-size:22px;font-weight:700}
+.header p{font-size:13px;opacity:0.8;margin-top:4px}
+.time-display{background:rgba(255,255,255,0.15);border-radius:12px;padding:10px 20px;margin-top:12px;display:inline-block;font-size:18px;font-weight:700;letter-spacing:1px}
+.storage-badge{background:rgba(255,255,255,0.12);border-radius:8px;padding:4px 10px;margin-top:8px;display:inline-block;font-size:11px;opacity:0.85}
+.nav-tabs{display:flex;background:white;border-bottom:2px solid #e2e8f0;position:sticky;top:0;z-index:10}
+.nav-tab{flex:1;padding:14px 4px;text-align:center;font-size:13px;font-weight:700;color:#64748b;border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;font-family:inherit}
+.nav-tab.active{color:#0f3460;border-bottom-color:#0f3460;background:#f8faff}
+.content{padding:16px;max-width:480px;margin:0 auto}
+.card{background:white;border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid #e2e8f0}
+.card-title{font-size:15px;font-weight:700;color:#0f3460;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-icon{width:30px;height:30px;border-radius:8px;background:#0f3460;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+label{display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:5px;margin-top:12px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=tel],select{width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:15px;font-family:inherit;color:#1a1a2e;background:#fafbfc;outline:none;transition:border-color 0.2s}
+input:focus,select:focus{border-color:#0f3460;background:white}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;margin-top:12px}
+.btn-primary{background:#0f3460;color:white}
+.btn-primary:active{opacity:0.85}
+.btn-success{background:#059669;color:white}
+.btn-warning{background:#d97706;color:white}
+.btn-danger{background:#dc2626;color:white}
+.btn-sm{font-size:12px;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-weight:700}
+.session-pills{display:flex;gap:8px;margin-bottom:14px}
+.pill{flex:1;padding:11px 8px;border-radius:10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:all 0.2s;font-family:inherit}
+.pill-morning{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.pill-morning.active{background:#f59e0b;color:white;border-color:#f59e0b}
+.pill-evening{background:#dbeafe;color:#1e40af;border-color:#bfdbfe}
+.pill-evening.active{background:#2563eb;color:white;border-color:#2563eb}
+.cutoff-row{display:flex;gap:10px;margin-bottom:14px}
+.cutoff-box{flex:1;border-radius:12px;padding:12px;text-align:center}
+.cutoff-morning{background:#fef3c7;border:1px solid #fde68a}
+.cutoff-evening{background:#dbeafe;border:1px solid #bfdbfe}
+.cutoff-time{font-size:16px;font-weight:700;color:#92400e}
+.cutoff-evening .cutoff-time{color:#1e40af}
+.cutoff-label{font-size:12px;font-weight:600;color:#b45309;margin-top:3px}
+.cutoff-evening .cutoff-label{color:#1d4ed8}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.s-present{background:#d1fae5;color:#065f46}
+.s-late{background:#fee2e2;color:#991b1b}
+.s-absent{background:#f1f5f9;color:#64748b}
+.person-card{background:#f8fafc;border-radius:12px;padding:12px;margin-bottom:8px;border:1px solid #e8edf2}
+.person-name{font-size:15px;font-weight:700;color:#1a1a2e}
+.person-phone{font-size:12px;color:#6b7280;margin-top:2px}
+.att-row{padding:10px 12px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:10px}
+.att-row:last-child{border-bottom:none}
+.att-name{flex:1;font-size:14px;font-weight:600;color:#1a1a2e}
+.att-time{font-size:12px;color:#6b7280}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-g{background:#10b981}
+.dot-r{background:#ef4444}
+.dot-x{background:#d1d5db}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:white;border-radius:14px;padding:14px;text-align:center;border:1px solid #e2e8f0}
+.stat-num{font-size:28px;font-weight:700;color:#0f3460}
+.stat-label{font-size:12px;color:#6b7280;margin-top:4px;font-weight:600}
+.sec-label{font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.8px;margin:14px 0 8px}
+.alert{padding:12px 14px;border-radius:12px;font-size:13px;margin:0 16px 10px;line-height:1.6;border:1px solid}
+.alert-success{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.alert-error{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.alert-info{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.alert-warning{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.empty{text-align:center;padding:32px 16px;color:#9ca3af}
+.empty-icon{font-size:44px;margin-bottom:12px}
+.sms-overlay{background:rgba(0,0,0,0.5);padding:16px;border-radius:16px;margin-top:12px}
+.sms-box{background:white;border-radius:16px;padding:16px;max-height:70vh;overflow-y:auto}
+.sms-title{font-size:16px;font-weight:700;color:#0f3460;margin-bottom:12px}
+.sms-item{background:#f8fafc;border-radius:12px;padding:12px;margin-bottom:8px;border-left:4px solid #dc2626}
+.sms-msg{font-size:13px;color:#374151;margin-top:6px;line-height:1.6;background:#f1f5f9;border-radius:8px;padding:8px}
+.sms-actions{display:flex;gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📋 வருகை பதிவேடு</h1>
+  <p>தினசரி வருகை கண்காணிப்பு அமைப்பு</p>
+  <div class="time-display" id="clock">--:-- --</div>
+  <div class="storage-badge">💾 தரவு நிரந்தரமாக சேமிக்கப்படுகிறது</div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('register')">📝 பதிவு</button>
+  <button class="nav-tab" onclick="showTab('mark')">✅ வருகை</button>
+  <button class="nav-tab" onclick="showTab('report')">📊 அறிக்கை</button>
+</div>
+
+<div id="alertBox"></div>
+
+<div class="content">
+
+  <!-- REGISTER TAB -->
+  <div id="tab-register">
+    <div class="card">
+      <div class="card-title"><span class="card-icon">👤</span>புதிய நபர் சேர்க்கவும்</div>
+      <label>முழு பெயர்</label>
+      <input type="text" id="regName" placeholder="பெயர் உள்ளிடவும்" />
+      <label>கைபேசி எண்</label>
+      <input type="tel" id="regPhone" placeholder="9xxxxxxxxx" maxlength="10" />
+      <button class="btn btn-primary" onclick="registerPerson()">➕ சேர்க்கவும்</button>
+    </div>
+    <div class="sec-label">பதிவு செய்யப்பட்டவர்கள் (<span id="totalCount">0</span> பேர்)</div>
+    <div id="peopleList"></div>
+  </div>
+
+  <!-- MARK TAB -->
+  <div id="tab-mark" style="display:none">
+    <div class="cutoff-row">
+      <div class="cutoff-box cutoff-morning">
+        <div class="cutoff-time">🌅 7:05 AM</div>
+        <div class="cutoff-label">காலை நேர வரம்பு</div>
+      </div>
+      <div class="cutoff-box cutoff-evening">
+        <div class="cutoff-time">🌆 6:05 PM</div>
+        <div class="cutoff-label">மாலை நேர வரம்பு</div>
+      </div>
+    </div>
+    <div class="session-pills">
+      <button class="pill pill-morning active" id="pill-morning" onclick="selectSession('morning')">🌅 காலை அமர்வு</button>
+      <button class="pill pill-evening" id="pill-evening" onclick="selectSession('evening')">🌆 மாலை அமர்வு</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="card-icon">✅</span>வருகை குறிக்கவும்</div>
+      <label>நபரை தேர்வு செய்யவும்</label>
+      <select id="markSelect">
+        <option value="">-- நபரை தேர்வு செய்யவும் --</option>
+      </select>
+      <button class="btn btn-success" onclick="markAttendance()">✅ வருகை பதிவு செய்</button>
+    </div>
+    <div class="sec-label" id="todayLabel">இன்றைய காலை வருகை நிலை</div>
+    <div id="todayStatus"></div>
+    <div id="smsSection"></div>
+  </div>
+
+  <!-- REPORT TAB -->
+  <div id="tab-report" style="display:none">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <select id="reportDate" onchange="renderReport()" style="flex:1;margin:0">
+        <option value="">-- தேதி தேர்வு --</option>
+      </select>
+      <select id="reportSession" onchange="renderReport()" style="flex:1;margin:0">
+        <option value="all">அனைத்தும்</option>
+        <option value="morning">🌅 காலை</option>
+        <option value="evening">🌆 மாலை</option>
+      </select>
+    </div>
+    <div id="reportContent"></div>
+    <div style="margin-top:16px">
+      <button class="btn btn-danger" onclick="confirmClear()">🗑️ அனைத்து தரவையும் அழிக்கவும்</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var currentSession='morning';
+var DB_KEY='varugai_db_v2';
+
+function loadDB(){
+  try{var s=localStorage.getItem(DB_KEY);if(s)return JSON.parse(s);}catch(e){}
+  return{people:[],attendance:{}};
+}
+
+function saveDB(db){
+  try{localStorage.setItem(DB_KEY,JSON.stringify(db));}catch(e){showAlert('⚠️ சேமிப்பதில் பிழை: மொபைல் நினைவகம் நிறைந்துள்ளது','error');}
+}
+
+function getDB(){return loadDB();}
+
+function getTodayKey(){
+  var d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function getTimeStr(withSeconds){
+  var d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+  var ap=h>=12?'PM':'AM';if(h>12)h-=12;if(h===0)h=12;
+  var base=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  if(withSeconds)base+=':'+String(s).padStart(2,'0');
+  return base+' '+ap;
+}
+
+function isPastCutoff(session){
+  var d=new Date(),h=d.getHours(),min=d.getMinutes();
+  if(session==='morning')return h>7||(h===7&&min>=5);
+  return h>18||(h===18&&min>=5);
+}
+
+function showAlert(msg,type){
+  type=type||'success';
+  var box=document.getElementById('alertBox');
+  box.innerHTML='<div class="alert alert-'+type+'">'+msg+'</div>';
+  setTimeout(function(){box.innerHTML='';},4000);
+}
+
+function showTab(tab){
+  ['register','mark','report'].forEach(function(t){
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach(function(el,i){
+    el.classList.toggle('active',['register','mark','report'][i]===tab);
+  });
+  if(tab==='mark')renderMarkTab();
+  if(tab==='report'){renderStats();populateDateFilter();renderReport();}
+}
+
+function selectSession(s){
+  currentSession=s;
+  document.getElementById('pill-morning').classList.toggle('active',s==='morning');
+  document.getElementById('pill-evening').classList.toggle('active',s==='evening');
+  renderMarkTab();
+}
+
+function registerPerson(){
+  var name=document.getElementById('regName').value.trim();
+  var phone=document.getElementById('regPhone').value.trim();
+  if(!name){showAlert('⚠️ பெயர் உள்ளிடவும்!','error');return;}
+  if(!/^\d{10}$/.test(phone)){showAlert('⚠️ சரியான 10 இலக்க கைபேசி எண் உள்ளிடவும்!','error');return;}
+  var db=getDB();
+  if(db.people.find(function(p){return p.phone===phone;})){showAlert('⚠️ இந்த எண் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது!','warning');return;}
+  db.people.push({id:Date.now().toString(),name:name,phone:phone,joinedOn:getTodayKey()});
+  saveDB(db);
+  document.getElementById('regName').value='';
+  document.getElementById('regPhone').value='';
+  renderPeopleList();
+  showAlert('✅ '+name+' வெற்றிகரமாக சேர்க்கப்பட்டார்!','success');
+}
+
+function deletePerson(id){
+  if(!confirm('இந்த நபரை நீக்கவும்?\n(இவரின் வருகை பதிவுகளும் நீக்கப்படும்)'))return;
+  var db=getDB();
+  var person=db.people.find(function(p){return p.id===id;});
+  db.people=db.people.filter(function(p){return p.id!==id;});
+  Object.keys(db.attendance).forEach(function(date){
+    if(db.attendance[date][id])delete db.attendance[date][id];
+  });
+  saveDB(db);
+  renderPeopleList();
+  showAlert('🗑️ '+person.name+' நீக்கப்பட்டார்','error');
+}
+
+function renderPeopleList(){
+  var db=getDB();
+  var list=document.getElementById('peopleList');
+  document.getElementById('totalCount').textContent=db.people.length;
+  if(!db.people.length){
+    list.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div>இன்னும் யாரும் பதிவு செய்யவில்லை</div></div>';
+    return;
+  }
+  var today=getTodayKey();
+  list.innerHTML=db.people.map(function(p){
+    var att=(db.attendance[today]||{})[p.id]||{};
+    var mS=att.morning?(att.morning.late?'🔴 தாமதம்':'🟢 வந்தார்'):'⚪ இல்லை';
+    var eS=att.evening?(att.evening.late?'🔴 தாமதம்':'🟢 வந்தார்'):'⚪ இல்லை';
+    return '<div class="person-card"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="person-name">👤 '+p.name+'</div><div class="person-phone">📱 '+p.phone+'</div></div><button class="btn-sm" onclick="deletePerson(\''+p.id+'\')" style="background:#fee2e2;color:#dc2626">நீக்கு</button></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="status-badge" style="background:#fef3c7;color:#92400e">🌅 '+mS+'</span><span class="status-badge" style="background:#dbeafe;color:#1e40af">🌆 '+eS+'</span></div></div>';
+  }).join('');
+}
+
+function markAttendance(){
+  var sel=document.getElementById('markSelect');
+  var pid=sel.value;
+  if(!pid){showAlert('⚠️ நபரை தேர்வு செய்யவும்!','error');return;}
+  var db=getDB();
+  var today=getTodayKey();
+  if(!db.attendance[today])db.attendance[today]={};
+  if(!db.attendance[today][pid])db.attendance[today][pid]={};
+  if(db.attendance[today][pid][currentSession]){
+    showAlert('⚠️ இந்த அமர்வுக்கு வருகை ஏற்கனவே பதிவாகிவிட்டது!','warning');return;
+  }
+  var late=isPastCutoff(currentSession);
+  var now=new Date();
+  db.attendance[today][pid][currentSession]={
+    time:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),
+    late:late,
+    timestamp:now.toISOString()
+  };
+  saveDB(db);
+  var person=db.people.find(function(p){return p.id===pid;});
+  var sName=currentSession==='morning'?'காலை':'மாலை';
+  if(late){
+    showAlert('⚠️ '+person.name+' — '+sName+' அமர்வுக்கு தாமதமாக வந்தார்! SMS அனுப்பவும்.','warning');
+  }else{
+    showAlert('✅ '+person.name+' — '+sName+' வருகை பதிவு செய்யப்பட்டது!','success');
+  }
+  renderMarkTab();
+  renderPeopleList();
+}
+
+function renderMarkTab(){
+  var db=getDB();
+  var today=getTodayKey();
+  var sel=document.getElementById('markSelect');
+  sel.innerHTML='<option value="">-- நபரை தேர்வு செய்யவும் --</option>';
+  db.people.forEach(function(p){
+    var att=(db.attendance[today]||{})[p.id]||{};
+    if(!att[currentSession]){
+      sel.innerHTML+='<option value="'+p.id+'">'+p.name+' ('+p.phone+')</option>';
+    }
+  });
+
+  var sName=currentSession==='morning'?'காலை':'மாலை';
+  document.getElementById('todayLabel').textContent='இன்று '+sName+' வருகை நிலை';
+
+  var statusDiv=document.getElementById('todayStatus');
+  if(!db.people.length){
+    statusDiv.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div>முதலில் நபர்களை பதிவு செய்யவும்</div></div>';
+    document.getElementById('smsSection').innerHTML='';
+    return;
+  }
+
+  var present=[],late=[],absent=[];
+  db.people.forEach(function(p){
+    var att=((db.attendance[today]||{})[p.id]||{})[currentSession];
+    if(att&&att.late)late.push({p:p,att:att});
+    else if(att)present.push({p:p,att:att});
+    else absent.push(p);
+  });
+
+  var html='<div class="card" style="padding:0;overflow:hidden">';
+  if(present.length){
+    html+='<div style="padding:10px 12px 4px;font-size:12px;font-weight:700;color:#065f46;background:#f0fdf4">✅ சரியான நேரத்தில் வந்தவர்கள் ('+present.length+')</div>';
+    html+=present.map(function(x){return '<div class="att-row"><div class="dot dot-g"></div><div class="att-name">'+x.p.name+'</div><div class="att-time">🕐 '+x.att.time+'</div><span class="status-badge s-present">சரிவர</span></div>';}).join('');
+  }
+  if(late.length){
+    html+='<div style="padding:10px 12px 4px;font-size:12px;font-weight:700;color:#991b1b;background:#fff5f5">⚠️ தாமதமாக வந்தவர்கள் ('+late.length+')</div>';
+    html+=late.map(function(x){return '<div class="att-row"><div class="dot dot-r"></div><div class="att-name">'+x.p.name+'</div><div class="att-time">🕐 '+x.att.time+'</div><span class="status-badge s-late">தாமதம்</span></div>';}).join('');
+  }
+  if(absent.length){
+    html+='<div style="padding:10px 12px 4px;font-size:12px;font-weight:700;color:#6b7280;background:#f8fafc">❌ வரவில்லை ('+absent.length+')</div>';
+    html+=absent.map(function(p){return '<div class="att-row"><div class="dot dot-x"></div><div class="att-name">'+p.name+'</div><div class="att-time">📱 '+p.phone+'</div><span class="status-badge s-absent">இல்லை</span></div>';}).join('');
+  }
+  if(!present.length&&!late.length&&!absent.length){
+    html+='<div class="empty" style="padding:24px"><div>இந்த அமர்வுக்கு தரவு இல்லை</div></div>';
+  }
+  html+='</div>';
+  statusDiv.innerHTML=html;
+
+  var smsDiv=document.getElementById('smsSection');
+  if(absent.length>0){
+    smsDiv.innerHTML='<button class="btn btn-warning" onclick="showSmsPanel()" style="margin-top:4px">📱 வராதவர்களுக்கு SMS அனுப்பவும் ('+absent.length+' பேர்)</button><div id="smsPanelContent"></div>';
+  }else{
+    smsDiv.innerHTML='';
+  }
+}
+
+function showSmsPanel(){
+  var db=getDB();
+  var today=getTodayKey();
+  var sName=currentSession==='morning'?'காலை':'மாலை';
+  var cutoff=currentSession==='morning'?'காலை 7:05':'மாலை 6:05';
+  var absent=db.people.filter(function(p){return !((db.attendance[today]||{})[p.id]||{})[currentSession];});
+  var html='<div class="sms-overlay"><div class="sms-box"><div class="sms-title">📱 SMS அறிவிப்பு — '+sName+' அமர்வு</div>';
+  absent.forEach(function(p){
+    var msg='அன்புள்ள '+p.name+' அவர்களே, இன்று '+sName+' அமர்வுக்கு '+cutoff+' மணிக்குள் வரவில்லை. தயவுசெய்து உடனடியாக தொடர்பு கொள்ளவும்.';
+    var enc=encodeURIComponent(msg);
+    html+='<div class="sms-item"><div class="person-name">👤 '+p.name+'</div><div class="person-phone">📱 '+p.phone+'</div><div class="sms-msg">'+msg+'</div><div class="sms-actions"><a href="sms:'+p.phone+'?body='+enc+'" class="btn-sm" style="background:#059669;color:white;text-decoration:none;text-align:center;flex:1">📤 SMS அனுப்பு</a><a href="tel:'+p.phone+'" class="btn-sm" style="background:#2563eb;color:white;text-decoration:none;text-align:center;flex:1">📞 அழைக்கவும்</a></div></div>';
+  });
+  html+='<button class="btn" style="background:#6b7280;color:white;margin-top:8px" onclick="document.getElementById(\'smsPanelContent\').innerHTML=\'\'">மூடவும்</button></div></div>';
+  document.getElementById('smsPanelContent').innerHTML=html;
+}
+
+function renderStats(){
+  var db=getDB();
+  var today=getTodayKey();
+  var att=db.attendance[today]||{};
+  var total=db.people.length;
+  var mP=0,eP=0,mL=0,eL=0;
+  db.people.forEach(function(p){
+    if(att[p.id]&&att[p.id].morning){mP++;if(att[p.id].morning.late)mL++;}
+    if(att[p.id]&&att[p.id].evening){eP++;if(att[p.id].evening.late)eL++;}
+  });
+  document.getElementById('statsGrid').innerHTML=
+    '<div class="stat-card"><div class="stat-num">'+total+'</div><div class="stat-label">மொத்தம்</div></div>'+
+    '<div class="stat-card"><div class="stat-num" style="color:#f59e0b">'+mP+'</div><div class="stat-label">🌅 காலை வந்தவர்</div></div>'+
+    '<div class="stat-card"><div class="stat-num" style="color:#2563eb">'+eP+'</div><div class="stat-label">🌆 மாலை வந்தவர்</div></div>'+
+    '<div class="stat-card"><div class="stat-num" style="color:#dc2626">'+(mL+eL)+'</div><div class="stat-label">⚠️ தாமதமானவர்</div></div>';
+}
+
+function populateDateFilter(){
+  var db=getDB();
+  var sel=document.getElementById('reportDate');
+  var prev=sel.value;
+  sel.innerHTML='<option value="">-- தேதி தேர்வு --</option>';
+  var dates=Object.keys(db.attendance).sort().reverse();
+  dates.forEach(function(d){
+    var parts=d.split('-');
+    sel.innerHTML+='<option value="'+d+'" '+(d===prev||(!prev&&d===getTodayKey())?'selected':'')+'>'+parts[2]+'/'+parts[1]+'/'+parts[0]+'</option>';
+  });
+  if(!prev&&dates.includes(getTodayKey()))sel.value=getTodayKey();
+}
+
+function renderReport(){
+  var db=getDB();
+  var date=document.getElementById('reportDate').value;
+  var sessionFilter=document.getElementById('reportSession').value;
+  var content=document.getElementById('reportContent');
+  if(!date){content.innerHTML='<div class="empty"><div class="empty-icon">📅</div><div>தேதி தேர்வு செய்யவும்</div></div>';return;}
+  if(!db.people.length){content.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div>நபர்கள் இல்லை</div></div>';return;}
+  var att=db.attendance[date]||{};
+  var sessions=sessionFilter==='all'?['morning','evening']:[sessionFilter];
+  var labels={morning:'🌅 காலை அமர்வு',evening:'🌆 மாலை அமர்வு'};
+  var html='';
+  sessions.forEach(function(ses){
+    var present=0,late=0,absent=0;
+    db.people.forEach(function(p){var a=(att[p.id]||{})[ses];if(a){if(a.late)late++;else present++;}else absent++;});
+    html+='<div class="sec-label">'+labels[ses]+' — வந்தவர்: '+(present+late)+', வரவில்லை: '+absent+'</div>';
+    html+='<div class="card" style="padding:0;overflow:hidden">';
+    db.people.forEach(function(p){
+      var a=(att[p.id]||{})[ses];
+      var badge,timeStr,dotC;
+      if(a&&!a.late){badge='<span class="status-badge s-present">சரிவர</span>';timeStr='🕐 '+a.time;dotC='dot-g';}
+      else if(a&&a.late){badge='<span class="status-badge s-late">தாமதம்</span>';timeStr='🕐 '+a.time;dotC='dot-r';}
+      else{badge='<span class="status-badge s-absent">வரவில்லை</span>';timeStr='—';dotC='dot-x';}
+      html+='<div class="att-row"><div class="dot '+dotC+'"></div><div><div class="att-name">'+p.name+'</div><div class="att-time">'+timeStr+'</div></div><div style="margin-left:auto">'+badge+'</div></div>';
+    });
+    html+='</div>';
+  });
+  content.innerHTML=html;
+}
+
+function confirmClear(){
+  if(!confirm('அனைத்து தரவையும் நிரந்தரமாக அழிக்கவும்?\n\nநபர் பதிவுகள் மற்றும் வருகை தரவு அனைத்தும் நீக்கப்படும்.'))return;
+  localStorage.removeItem(DB_KEY);
+  renderPeopleList();
+  renderStats();
+  populateDateFilter();
+  renderReport();
+  showAlert('🗑️ அனைத்து தரவும் அழிக்கப்பட்டது','error');
+}
+
+setInterval(function(){document.getElementById('clock').textContent=getTimeStr(true);},1000);
+document.getElementById('clock').textContent=getTimeStr(true);
+renderPeopleList();
+</script>
+</body>
+</html>
