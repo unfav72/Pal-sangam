@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>பால் சங்க விவசாயி வருகை பதிவேடு</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+  <!-- SheetJS for Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Tamil-friendly + display -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Tiro+Tamil:ital@0;1&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ========== TOP NAVBAR ========== -->
+<nav class="navbar navbar-expand-lg main-navbar" id="mainNavbar">
+  <div class="container-fluid px-3 px-md-4">
+    <div class="navbar-brand-wrap d-flex align-items-center gap-2">
+      <div class="brand-icon"><i class="bi bi-droplet-half"></i></div>
+      <div>
+        <div class="brand-title">பால் சங்கம்</div>
+        <div class="brand-sub">விவசாயி வருகை மேலாண்மை</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      <div class="live-clock" id="liveClock">--:-- --</div>
+      <button class="btn btn-icon" id="darkModeToggle" title="இரவு பார்வை">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+      <button class="btn btn-icon d-lg-none" id="sidebarToggleBtn">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== LAYOUT WRAPPER ========== -->
+<div class="layout-wrapper" id="layoutWrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="#" class="nav-link active" data-page="dashboard"><i class="bi bi-speedometer2"></i><span>டாஷ்போர்டு</span></a></li>
+        <li><a href="#" class="nav-link" data-page="attendance"><i class="bi bi-calendar-check"></i><span>வருகை பதிவு</span></a></li>
+        <li><a href="#" class="nav-link" data-page="farmers"><i class="bi bi-people-fill"></i><span>விவசாயிகள்</span></a></li>
+        <li><a href="#" class="nav-link" data-page="history"><i class="bi bi-clock-history"></i><span>வரலாறு</span></a></li>
+        <li><a href="#" class="nav-link" data-page="reports"><i class="bi bi-file-earmark-bar-graph"></i><span>அறிக்கைகள்</span></a></li>
+        <li><a href="#" class="nav-link" data-page="sms"><i class="bi bi-chat-dots-fill"></i><span>SMS அறிவிப்பு</span></a></li>
+        <li class="sidebar-divider"></li>
+        <li><a href="#" class="nav-link" data-page="settings"><i class="bi bi-gear-fill"></i><span>அமைப்புகள்</span></a></li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="session-badge" id="currentSessionBadge">
+        <i class="bi bi-sun-fill"></i>
+        <span id="currentSessionText">காலை அமர்வு</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ===================== PAGE: DASHBOARD ===================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 class="page-title"><i class="bi bi-speedometer2"></i> டாஷ்போர்டு</h1>
+        <div class="page-date" id="dashDate"></div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">மொத்த விவசாயிகள்</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="bi bi-sunrise-fill"></i></div>
+            <div class="stat-value" id="statMorningPresent">0</div>
+            <div class="stat-label">காலை வந்தவர்கள்</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card stat-orange">
+            <div class="stat-icon"><i class="bi bi-sunset-fill"></i></div>
+            <div class="stat-value" id="statEveningPresent">0</div>
+            <div class="stat-label">மாலை வந்தவர்கள்</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card stat-red">
+            <div class="stat-icon"><i class="bi bi-person-x-fill"></i></div>
+            <div class="stat-value" id="statAbsent">0</div>
+            <div class="stat-label">இன்று வரவில்லை</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance % + Today Summary -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card dash-card h-100">
+            <div class="card-body text-center">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" class="gauge-bg"/>
+                  <circle cx="60" cy="60" r="50" class="gauge-fill" id="gaugeFill" stroke-dasharray="0 314"/>
+                </svg>
+                <div class="gauge-text" id="gaugeText">0%</div>
+              </div>
+              <div class="gauge-label">இன்றைய வருகை சதவீதம்</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card dash-card h-100">
+            <div class="card-header-custom"><i class="bi bi-calendar-day"></i> இன்றைய சுருக்கம்</div>
+            <div class="card-body">
+              <div class="summary-grid" id="dailySummaryGrid">
+                <div class="summary-row"><span>தேதி</span><span id="sumDate">-</span></div>
+                <div class="summary-row"><span>காலை வருகை</span><span id="sumMorning">-</span></div>
+                <div class="summary-row"><span>மாலை வருகை</span><span id="sumEvening">-</span></div>
+                <div class="summary-row"><span>தாமதம்</span><span id="sumLate">-</span></div>
+                <div class="summary-row"><span>வரவில்லை</span><span id="sumAbsent">-</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Absent & Late Lists -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card dash-card">
+            <div class="card-header-custom text-danger"><i class="bi bi-person-x-fill"></i> இன்று வரவில்லை</div>
+            <div class="card-body p-0">
+              <div class="mini-list" id="absentListDash"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card dash-card">
+            <div class="card-header-custom text-warning"><i class="bi bi-clock-history"></i> தாமதமாக வந்தவர்கள்</div>
+            <div class="card-body p-0">
+              <div class="mini-list" id="lateListDash"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Summary -->
+      <div class="card dash-card mb-4">
+        <div class="card-header-custom"><i class="bi bi-calendar-week"></i> வாரவாரி சுருக்கம்</div>
+        <div class="card-body">
+          <div class="week-bars" id="weekBarChart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: ATTENDANCE ===================== -->
+    <div class="page" id="page-attendance">
+      <div class="page-header">
+        <h1 class="page-title"><i class="bi bi-calendar-check"></i> வருகை பதிவு</h1>
+        <div class="d-flex gap-2 flex-wrap align-items-center">
+          <input type="date" class="form-control form-control-sm w-auto" id="attendanceDatePicker" />
+          <select class="form-select form-select-sm w-auto" id="attendanceSessionPicker">
+            <option value="morning">காலை அமர்வு</option>
+            <option value="evening">மாலை அமர்வு</option>
+          </select>
+          <button class="btn btn-success btn-sm" id="markAllPresentBtn"><i class="bi bi-check-all"></i> அனைவரும் வந்தார்</button>
+          <button class="btn btn-outline-secondary btn-sm" id="printAttBtn"><i class="bi bi-printer"></i> அச்சிடு</button>
+        </div>
+      </div>
+
+      <!-- Cutoff warning -->
+      <div class="alert alert-warning d-none" id="cutoffAlert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span id="cutoffAlertText"></span>
+      </div>
+
+      <!-- Search -->
+      <div class="search-bar mb-3">
+        <i class="bi bi-search"></i>
+        <input type="text" id="attSearch" placeholder="பெயர், ID, கிராமம் தேடுக..." class="form-control"/>
+      </div>
+
+      <!-- Attendance Table -->
+      <div class="table-responsive card dash-card">
+        <table class="table att-table mb-0" id="attendanceTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>பெயர்</th>
+              <th>கிராமம்</th>
+              <th>தொலைபேசி</th>
+              <th>நிலை</th>
+              <th>செயல்கள்</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: FARMERS ===================== -->
+    <div class="page" id="page-farmers">
+      <div class="page-header">
+        <h1 class="page-title"><i class="bi bi-people-fill"></i> விவசாயிகள் பட்டியல்</h1>
+        <button class="btn btn-success" id="addFarmerBtn"><i class="bi bi-person-plus-fill"></i> புதிய விவசாயி</button>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-md-6">
+          <div class="search-bar">
+            <i class="bi bi-search"></i>
+            <input type="text" id="farmerSearch" placeholder="பெயர், ID, கிராமம், தொலைபேசி..." class="form-control"/>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" id="villageFilter">
+            <option value="">அனைத்து கிராமங்களும்</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3" id="farmerCardGrid"></div>
+    </div>
+
+    <!-- ===================== PAGE: HISTORY ===================== -->
+    <div class="page" id="page-history">
+      <div class="page-header">
+        <h1 class="page-title"><i class="bi bi-clock-history"></i> வருகை வரலாறு</h1>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3">
+          <input type="date" class="form-control" id="histFromDate"/>
+        </div>
+        <div class="col-6 col-md-3">
+          <input type="date" class="form-control" id="histToDate"/>
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" id="histSession">
+            <option value="">அனைத்து அமர்வுகளும்</option>
+            <option value="morning">காலை</option>
+            <option value="evening">மாலை</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" id="histStatus">
+            <option value="">அனைத்து நிலைகளும்</option>
+            <option value="present">வந்தார்</option>
+            <option value="absent">வரவில்லை</option>
+            <option value="late">தாமதம்</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3">
+          <button class="btn btn-success w-100" id="histSearchBtn"><i class="bi bi-filter"></i> வடிகட்டு</button>
+        </div>
+      </div>
+      <div class="table-responsive card dash-card">
+        <table class="table att-table mb-0" id="historyTable">
+          <thead>
+            <tr>
+              <th>தேதி</th>
+              <th>ID</th>
+              <th>பெயர்</th>
+              <th>கிராமம்</th>
+              <th>அமர்வு</th>
+              <th>நிலை</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: REPORTS ===================== -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <h1 class="page-title"><i class="bi bi-file-earmark-bar-graph"></i> அறிக்கைகள் & பதிவிறக்கம்</h1>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="card report-card">
+            <div class="report-icon bg-green"><i class="bi bi-calendar-day-fill"></i></div>
+            <h5>தினசரி அறிக்கை</h5>
+            <p>இன்றைய முழு வருகை தகவல்</p>
+            <input type="date" class="form-control mb-2" id="dailyReportDate"/>
+            <button class="btn btn-success w-100" onclick="exportDailyReport()"><i class="bi bi-file-earmark-excel-fill"></i> Excel பதிவிறக்கம்</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card report-card">
+            <div class="report-icon bg-blue"><i class="bi bi-calendar-week-fill"></i></div>
+            <h5>வாராந்திர அறிக்கை</h5>
+            <p>தேர்ந்த வாரத்தின் வருகை சுருக்கம்</p>
+            <input type="week" class="form-control mb-2" id="weeklyReportDate"/>
+            <button class="btn btn-primary w-100" onclick="exportWeeklyReport()"><i class="bi bi-file-earmark-excel-fill"></i> Excel பதிவிறக்கம்</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card report-card">
+            <div class="report-icon bg-orange"><i class="bi bi-calendar-month-fill"></i></div>
+            <h5>மாதாந்திர அறிக்கை</h5>
+            <p>முழு மாதத்தின் வருகை பட்டியல்</p>
+            <input type="month" class="form-control mb-2" id="monthlyReportDate"/>
+            <button class="btn btn-warning w-100" onclick="exportMonthlyReport()"><i class="bi bi-file-earmark-excel-fill"></i> Excel பதிவிறக்கம்</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card report-card">
+            <div class="report-icon bg-purple"><i class="bi bi-person-lines-fill"></i></div>
+            <h5>தனிப்பட்ட விவசாயி அறிக்கை</h5>
+            <p>ஒரு விவசாயியின் முழு வரலாறு</p>
+            <select class="form-select mb-2" id="indivFarmerSelect"></select>
+            <button class="btn btn-purple w-100" onclick="exportIndividualReport()"><i class="bi bi-file-earmark-excel-fill"></i> Excel பதிவிறக்கம்</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card report-card">
+            <div class="report-icon bg-teal"><i class="bi bi-printer-fill"></i></div>
+            <h5>அச்சு வருகை பட்டியல்</h5>
+            <p>இன்றைய வருகை பட்டியல் அச்சிடு</p>
+            <br/>
+            <button class="btn btn-teal w-100" onclick="printAttendanceSheet()"><i class="bi bi-printer"></i> அச்சிடு</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: SMS ===================== -->
+    <div class="page" id="page-sms">
+      <div class="page-header">
+        <h1 class="page-title"><i class="bi bi-chat-dots-fill"></i> SMS அறிவிப்பு மையம்</h1>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="card dash-card">
+            <div class="card-header-custom"><i class="bi bi-send-fill"></i> SMS அனுப்பு</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">அமர்வு தேர்வு</label>
+                <select class="form-select" id="smsSession">
+                  <option value="morning">காலை அமர்வு</option>
+                  <option value="evening">மாலை அமர்வு</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">SMS செய்தி</label>
+                <textarea class="form-control" id="smsTemplate" rows="4"></textarea>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-success flex-fill" id="sendAbsentSMSBtn"><i class="bi bi-person-x-fill"></i> வரவில்லாதவர்களுக்கு அனுப்பு</button>
+                <button class="btn btn-warning flex-fill" id="sendLateSMSBtn"><i class="bi bi-clock-fill"></i> தாமதத்தினருக்கு அனுப்பு</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card dash-card">
+            <div class="card-header-custom"><i class="bi bi-clock-fill"></i> தானியங்கி SMS அமைப்புகள்</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">காலை வெட்டுநேரம் (Cutoff)</label>
+                <input type="time" class="form-control" id="morningCutoff" value="07:00"/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">மாலை வெட்டுநேரம் (Cutoff)</label>
+                <input type="time" class="form-control" id="eveningCutoff" value="18:00"/>
+              </div>
+              <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="autoSMSToggle" checked/>
+                <label class="form-check-label">தானியங்கி SMS இயக்கம்</label>
+              </div>
+              <button class="btn btn-success w-100" id="saveCutoffBtn"><i class="bi bi-save"></i> சேமி</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMS Log -->
+      <div class="card dash-card">
+        <div class="card-header-custom"><i class="bi bi-journal-text"></i> SMS அனுப்பிய பதிவு</div>
+        <div class="card-body p-0">
+          <div class="sms-log" id="smsLog">
+            <div class="sms-empty">SMS பதிவு இல்லை</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: SETTINGS ===================== -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <h1 class="page-title"><i class="bi bi-gear-fill"></i> அமைப்புகள்</h1>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card dash-card">
+            <div class="card-header-custom">சங்க தகவல்கள்</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">சங்கத்தின் பெயர்</label>
+                <input type="text" class="form-control" id="societyName" value="ஆதி பால் உற்பத்தியாளர் கூட்டுறவு சங்கம்"/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">கிராமம்</label>
+                <input type="text" class="form-control" id="societyVillage" value="மேலப்பட்டி"/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">தொலைபேசி</label>
+                <input type="text" class="form-control" id="societyPhone" value="9876543210"/>
+              </div>
+              <button class="btn btn-success" id="saveSettingsBtn"><i class="bi bi-save"></i> சேமி</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card dash-card">
+            <div class="card-header-custom">தரவு மேலாண்மை</div>
+            <div class="card-body">
+              <button class="btn btn-outline-danger w-100 mb-2" id="clearAttendanceBtn"><i class="bi bi-trash3-fill"></i> வருகை தரவு அழி</button>
+              <button class="btn btn-outline-warning w-100 mb-2" id="exportAllBtn"><i class="bi bi-cloud-download-fill"></i> முழு தரவு ஏற்றுமதி</button>
+              <button class="btn btn-outline-success w-100" id="loadSampleBtn"><i class="bi bi-database-fill-add"></i> மாதிரி தரவு ஏற்று</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /main-content -->
+</div><!-- /layout-wrapper -->
+
+<!-- ========== FARMER MODAL (Add/Edit) ========== -->
+<div class="modal fade" id="farmerModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-custom">
+      <div class="modal-header">
+        <h5 class="modal-title" id="farmerModalTitle">புதிய விவசாயி சேர்</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="farmerIdHidden"/>
+        <div class="mb-3">
+          <label class="form-label">விவசாயி ID <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="fid" placeholder="உதா: F001"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">பெயர் <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="fname" placeholder="விவசாயியின் பெயர்"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">தொலைபேசி எண் <span class="text-danger">*</span></label>
+          <input type="tel" class="form-control" id="fphone" placeholder="10 இலக்க எண்"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">கிராமம் <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="fvillage" placeholder="கிராமத்தின் பெயர்"/>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">ரத்து</button>
+        <button class="btn btn-success" id="saveFarmerBtn"><i class="bi bi-save"></i> சேமி</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SMS SIMULATION MODAL ========== -->
+<div class="modal fade" id="smsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-custom sms-modal-content">
+      <div class="modal-header sms-modal-header">
+        <h5 class="modal-title"><i class="bi bi-phone-fill"></i> SMS அனுப்பப்படுகிறது...</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="smsModalBody">
+        <!-- Filled dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-success" data-bs-dismiss="modal">சரி</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST NOTIFICATION ========== -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="appToast" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastBody">சேமிக்கப்பட்டது!</div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SIDEBAR OVERLAY (mobile) ========== -->
+<div class="sidebar-overlay d-lg-none" id="sidebarOverlay"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
